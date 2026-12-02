@@ -42,8 +42,8 @@ xattr -dr com.apple.quarantine "/Applications/Teleprompter Studio.app"
 You need the Xcode Command Line Tools (`xcode-select --install`) or Xcode.
 
 ```bash
-git clone <repo-url>
-cd <repo-folder>
+git clone https://github.com/Petriccone/teleprompter-studio.git
+cd teleprompter-studio
 ./build.sh --install
 ```
 
