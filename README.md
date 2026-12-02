@@ -4,6 +4,10 @@ A teleprompter for macOS that records you from the Mac camera while you read. Th
 
 The interface is in Brazilian Portuguese for now.
 
+![Reading a script, with voice following](docs/reader.jpg)
+
+![The script editor](docs/editor.jpg)
+
 ## What it does
 
 - Keeps a library of scripts.
