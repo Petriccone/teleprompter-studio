@@ -244,7 +244,7 @@ enum PromptText {
         }
         flush(cue: inCue)
         if out.characters.isEmpty {
-            var empty = AttributedString("O roteiro está vazio. Escreva algo no editor.")
+            var empty = AttributedString("The script is empty. Write something in the editor.")
             empty.foregroundColor = s.textColor.color.opacity(0.4)
             out = empty
         }

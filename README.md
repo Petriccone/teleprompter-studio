@@ -2,8 +2,6 @@
 
 A teleprompter for macOS that records you from the Mac camera while you read. The text sits in a box right under the camera, so your eyes stay close to the lens, and it can scroll along with your voice.
 
-The interface is in Brazilian Portuguese for now.
-
 ![Reading a script, with voice following](docs/reader.jpg)
 
 ![The script editor](docs/editor.jpg)

@@ -323,22 +323,22 @@ final class VoiceFollower: ObservableObject {
             // a stop (or stop + start) while we waited makes this start stale
             guard active, startGeneration == generation else { return }
             guard speechOK else {
-                fail("Sem permissão de reconhecimento de fala. Libere em Ajustes do Sistema › Privacidade e Segurança › Reconhecimento de Fala.")
+                fail("Speech recognition isn't allowed. Turn it on in System Settings › Privacy & Security › Speech Recognition.")
                 return
             }
             guard micOK else {
-                fail("Sem acesso ao microfone. Libere em Ajustes do Sistema › Privacidade e Segurança › Microfone.")
+                fail("No microphone access. Allow it in System Settings › Privacy & Security › Microphone.")
                 return
             }
             guard let rec = SFSpeechRecognizer(locale: Locale(identifier: language)), rec.isAvailable else {
-                fail("O reconhecimento de fala em \(language) não está disponível neste Mac.")
+                fail("Speech recognition in \(language) isn't available on this Mac.")
                 return
             }
             recognizer = rec
             VoiceLog.write("recognizer available onDevice=\(rec.supportsOnDeviceRecognition)")
             if !externalAudio {
                 do { try startEngine() } catch {
-                    fail("Não consegui abrir o microfone: \(error.localizedDescription)")
+                    fail("Couldn't open the microphone: \(error.localizedDescription)")
                     return
                 }
             }
@@ -391,7 +391,7 @@ final class VoiceFollower: ObservableObject {
         let engine = AVAudioEngine()
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0 else { throw NSError(domain: "Voice", code: 1, userInfo: [NSLocalizedDescriptionKey: "nenhum microfone ativo"]) }
+        guard format.sampleRate > 0 else { throw NSError(domain: "Voice", code: 1, userInfo: [NSLocalizedDescriptionKey: "no active microphone"]) }
         VoiceLog.write("microphone \(Int(format.sampleRate)) Hz, \(format.channelCount) ch")
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
             guard let self else { return }
@@ -433,7 +433,7 @@ final class VoiceFollower: ObservableObject {
                     self.task = nil
                     if failed && text == nil { self.failures += 1 }
                     if self.failures >= 8 {
-                        self.fail("O reconhecimento de fala parou de responder. Confira a internet e se o Ditado está ligado em Ajustes do Sistema › Teclado.")
+                        self.fail("Speech recognition stopped responding. Check your internet connection and that Dictation is on in System Settings › Keyboard.")
                         return
                     }
                     let delays: [Double] = [0.1, 0.1, 0.5, 1, 2, 5]
@@ -497,7 +497,7 @@ struct VoiceStatusView: View {
             .controlSize(.small)
             .frame(width: 92)
             .disabled(follower.status == .listening || follower.status == .starting)
-            .help("Idioma do roteiro")
+            .help("Script language")
         }
         .help(helpText)
     }
@@ -520,24 +520,24 @@ struct VoiceStatusView: View {
 
     private var title: String {
         switch follower.status {
-        case .idle: return "Segue a sua voz"
-        case .starting: return "Ligando o microfone…"
-        case .listening: return "Ouvindo"
-        case .failed: return "Voz indisponível"
+        case .idle: return "Follows your voice"
+        case .starting: return "Turning on the microphone…"
+        case .listening: return "Listening"
+        case .failed: return "Voice unavailable"
         }
     }
 
     private var subtitle: String {
         switch follower.status {
-        case .idle: return "Aperte play e comece a falar"
-        case .starting: return "Se o macOS pedir, permita o microfone e o reconhecimento de fala"
-        case .listening: return follower.heard.isEmpty ? "Comece a ler o roteiro" : follower.heard
+        case .idle: return "Press play and start speaking"
+        case .starting: return "If macOS asks, allow the microphone and speech recognition"
+        case .listening: return follower.heard.isEmpty ? "Start reading the script" : follower.heard
         case .failed(let m): return m
         }
     }
 
     private var helpText: String {
         if case .failed(let m) = follower.status { return m }
-        return "O texto acompanha o que você fala. Marcações entre [colchetes] são puladas."
+        return "The text follows what you say. Notes in [brackets] are skipped."
     }
 }

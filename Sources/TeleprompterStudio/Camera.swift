@@ -67,11 +67,11 @@ final class CameraController: NSObject, ObservableObject {
         let audioOK = await Self.requestAccess(.audio)
         if stopped { return }
         if !videoOK {
-            permissionDenied = "Sem acesso à câmera. Libere em Ajustes do Sistema › Privacidade e Segurança › Câmera."
+            permissionDenied = "No camera access. Allow it in System Settings › Privacy & Security › Camera."
             return
         }
         if !audioOK {
-            errorMessage = "Sem acesso ao microfone: o vídeo vai ser gravado sem som."
+            errorMessage = "No microphone access: the video will be recorded without sound."
         }
         refreshDevices()
         if !audioOK { microphones = [] }
@@ -103,7 +103,7 @@ final class CameraController: NSObject, ObservableObject {
             return
         }
         running = session.isRunning
-        if !running { errorMessage = "Não consegui ligar a câmera." }
+        if !running { errorMessage = "Couldn't turn on the camera." }
         startLevelMeter()
     }
 
@@ -241,7 +241,7 @@ final class CameraController: NSObject, ObservableObject {
         guard running, !movieOutput.isRecording else { return }
         let stamp = DateFormatter.fileStamp.string(from: Date())
         let safe = name.components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>")).joined(separator: "-")
-        let url = folder.appendingPathComponent("\(safe.isEmpty ? "Gravação" : safe) \(stamp).mov")
+        let url = folder.appendingPathComponent("\(safe.isEmpty ? "Recording" : safe) \(stamp).mov")
         if let conn = movieOutput.connection(with: .video), conn.isVideoMirroringSupported {
             conn.automaticallyAdjustsVideoMirroring = false
             conn.isVideoMirrored = false
@@ -281,7 +281,7 @@ extension CameraController: AVCaptureFileOutputRecordingDelegate {
                 self.lastSaved = outputFileURL
                 self.onRecordingFinished?(outputFileURL)
             } else {
-                self.errorMessage = "A gravação falhou: \(message ?? "erro desconhecido")"
+                self.errorMessage = "Recording failed: \(message ?? "unknown error")"
             }
         }
     }
@@ -296,7 +296,7 @@ extension CameraController: AVCaptureAudioDataOutputSampleBufferDelegate {
 extension DateFormatter {
     static let fileStamp: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd 'às' HH.mm.ss"
+        f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
         return f
     }()
 }

@@ -59,7 +59,7 @@ struct LibraryView: View {
                 }
                 let recents = store.recentIDs.compactMap { store.script($0) }
                 if !recents.isEmpty {
-                    Section("Recentes") {
+                    Section("Recents") {
                         ForEach(recents) { s in
                             Button {
                                 nav.section = .scripts
@@ -104,9 +104,9 @@ struct ScriptsGrid: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .updated: return "Editados recentemente"
-            case .title: return "Nome"
-            case .created: return "Criação"
+            case .updated: return "Recently edited"
+            case .title: return "Name"
+            case .created: return "Created"
             }
         }
     }
@@ -128,14 +128,14 @@ struct ScriptsGrid: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Roteiros").font(.system(size: 28, weight: .bold))
+                    Text("Scripts").font(.system(size: 28, weight: .bold))
                     Text("\(store.scripts.count)").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
                     Spacer()
                 }
                 if visible.isEmpty {
-                    ContentUnavailableView(query.isEmpty ? "Nenhum roteiro ainda" : "Nada encontrado",
+                    ContentUnavailableView(query.isEmpty ? "No scripts yet" : "No results",
                                            systemImage: "doc.text",
-                                           description: Text(query.isEmpty ? "Crie um roteiro para começar." : "Tente outra busca."))
+                                           description: Text(query.isEmpty ? "Create a script to get started." : "Try a different search."))
                         .frame(maxWidth: .infinity, minHeight: 300)
                 } else {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
@@ -145,12 +145,12 @@ struct ScriptsGrid: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(s.title)
                                 .contextMenu {
-                                    Button("Abrir no editor") { open(s.id) }
-                                    Button("Ler") { nav.route = .reader(s.id) }
-                                    Button("Gravar") { nav.route = .recorder(s.id) }
+                                    Button("Open in editor") { open(s.id) }
+                                    Button("Read") { nav.route = .reader(s.id) }
+                                    Button("Record") { nav.route = .recorder(s.id) }
                                     Divider()
-                                    Button("Duplicar") { store.duplicate(s.id) }
-                                    Button("Apagar…", role: .destructive) { pendingDelete = s }
+                                    Button("Duplicate") { store.duplicate(s.id) }
+                                    Button("Delete…", role: .destructive) { pendingDelete = s }
                                 }
                         }
                     }
@@ -158,24 +158,24 @@ struct ScriptsGrid: View {
             }
             .padding(28)
         }
-        .searchable(text: $query, placement: .toolbar, prompt: "Buscar roteiros")
+        .searchable(text: $query, placement: .toolbar, prompt: "Search scripts")
         .toolbar {
             ToolbarItemGroup {
-                Picker("Ordenar", selection: $sort) {
+                Picker("Sort", selection: $sort) {
                     ForEach(SortOrder.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.menu)
-                Button { open(store.newScript().id) } label: { Label("Novo roteiro", systemImage: "plus") }
-                    .help("Novo roteiro (⌘N)")
+                Button { open(store.newScript().id) } label: { Label("New Script", systemImage: "plus") }
+                    .help("New script (⌘N)")
             }
         }
-        .confirmationDialog("Apagar \"\(pendingDelete?.title ?? "")\"?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })) {
-            Button("Apagar", role: .destructive) {
+        .confirmationDialog("Delete \"\(pendingDelete?.title ?? "")\"?", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })) {
+            Button("Delete", role: .destructive) {
                 if let s = pendingDelete { store.delete(s.id) }
                 pendingDelete = nil
             }
         } message: {
-            Text("Essa ação não pode ser desfeita.")
+            Text("This can't be undone.")
         }
     }
 
@@ -192,7 +192,7 @@ struct NewScriptCard: View {
         Button(action: action) {
             VStack(spacing: 10) {
                 Image(systemName: "plus").font(.system(size: 26, weight: .medium))
-                Text("Novo roteiro").font(.system(size: 13, weight: .semibold))
+                Text("New Script").font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(Brand.accent)
             .frame(maxWidth: .infinity, minHeight: 170)
@@ -210,7 +210,7 @@ struct ScriptCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(script.body.isEmpty ? "Roteiro vazio" : script.body)
+            Text(script.body.isEmpty ? "Empty script" : script.body)
                 .font(.system(size: 11.5))
                 .foregroundStyle(.white.opacity(script.body.isEmpty ? 0.35 : 0.75))
                 .lineLimit(5)
@@ -220,7 +220,7 @@ struct ScriptCard: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(.black.opacity(0.55)))
             Text(script.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             HStack(spacing: 6) {
-                Text("\(script.wordCount) palavras")
+                Text("\(script.wordCount) words")
                 Text("·")
                 Text("~\(formatDuration(script.estimatedSeconds))")
                 Spacer()
@@ -247,7 +247,7 @@ struct EditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TextField("Título", text: $script.title)
+            TextField("Title", text: $script.title)
                 .textFieldStyle(.plain)
                 .font(.system(size: 26, weight: .bold))
                 .padding(.horizontal, 32)
@@ -263,9 +263,9 @@ struct EditorView: View {
 
             Divider()
             HStack(spacing: 14) {
-                Label("\(script.wordCount) palavras", systemImage: "text.word.spacing")
-                Label("~\(formatDuration(script.estimatedSeconds)) falando", systemImage: "clock")
-                Text("Texto entre [colchetes] vira marcação e não conta como fala.")
+                Label("\(script.wordCount) words", systemImage: "text.word.spacing")
+                Label("~\(formatDuration(script.estimatedSeconds)) spoken", systemImage: "clock")
+                Text("Text in [brackets] is a note and isn't counted as speech.")
                     .foregroundStyle(.tertiary)
                 Spacer()
             }
@@ -276,18 +276,18 @@ struct EditorView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                Button { nav.editingID = nil } label: { Label("Roteiros", systemImage: "chevron.left") }
-                    .help("Voltar aos roteiros")
+                Button { nav.editingID = nil } label: { Label("Scripts", systemImage: "chevron.left") }
+                    .help("Back to scripts")
             }
             ToolbarItemGroup {
-                Button { nav.route = .reader(script.id) } label: { Label("Ler", systemImage: "play.rectangle.fill") }
+                Button { nav.route = .reader(script.id) } label: { Label("Read", systemImage: "play.rectangle.fill") }
                     .labelStyle(.titleAndIcon)
-                    .help("Abrir no teleprompter")
+                    .help("Open in teleprompter")
                 Button { nav.route = .recorder(script.id) } label: {
-                    Label("Gravar", systemImage: "record.circle").foregroundStyle(Brand.record)
+                    Label("Record", systemImage: "record.circle").foregroundStyle(Brand.record)
                 }
                 .labelStyle(.titleAndIcon)
-                .help("Gravar com a câmera")
+                .help("Record with the camera")
             }
         }
         .navigationTitle(script.title)
@@ -355,17 +355,17 @@ struct RecordingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Gravações").font(.system(size: 28, weight: .bold))
+                    Text("Recordings").font(.system(size: 28, weight: .bold))
                     Text("\(model.items.count)").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
                     Spacer()
-                    Text("Salvando em \(store.saveFolderName)").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("Saving to \(store.saveFolderName)").font(.system(size: 12)).foregroundStyle(.secondary)
                     Button { NSWorkspace.shared.open(store.saveFolderURL) } label: {
-                        Label("Abrir pasta", systemImage: "folder")
+                        Label("Open folder", systemImage: "folder")
                     }
                 }
                 if model.items.isEmpty {
-                    ContentUnavailableView("Nenhuma gravação ainda", systemImage: "video",
-                                           description: Text("Abra um roteiro e aperte Gravar. Os vídeos vão direto para \(store.saveFolderName)."))
+                    ContentUnavailableView("No recordings yet", systemImage: "video",
+                                           description: Text("Open a script and press Record. Videos are saved to \(store.saveFolderName)."))
                         .frame(maxWidth: .infinity, minHeight: 300)
                 } else {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
@@ -375,10 +375,10 @@ struct RecordingsView: View {
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityAction { NSWorkspace.shared.open(item.url) }
                                 .contextMenu {
-                                    Button("Abrir") { NSWorkspace.shared.open(item.url) }
-                                    Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+                                    Button("Open") { NSWorkspace.shared.open(item.url) }
+                                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
                                     Divider()
-                                    Button("Mover para o Lixo", role: .destructive) { pendingTrash = item }
+                                    Button("Move to Trash", role: .destructive) { pendingTrash = item }
                                 }
                         }
                     }
@@ -387,12 +387,12 @@ struct RecordingsView: View {
             .padding(28)
         }
         .toolbar {
-            Button { model.reload(paths: store.recordingPaths) } label: { Label("Atualizar", systemImage: "arrow.clockwise") }
+            Button { model.reload(paths: store.recordingPaths) } label: { Label("Refresh", systemImage: "arrow.clockwise") }
         }
         .onAppear { model.reload(paths: store.recordingPaths) }
-        .confirmationDialog("Mover \"\(pendingTrash?.url.lastPathComponent ?? "")\" para o Lixo?",
+        .confirmationDialog("Move \"\(pendingTrash?.url.lastPathComponent ?? "")\" to the Trash?",
                             isPresented: Binding(get: { pendingTrash != nil }, set: { if !$0 { pendingTrash = nil } })) {
-            Button("Mover para o Lixo", role: .destructive) {
+            Button("Move to Trash", role: .destructive) {
                 if let i = pendingTrash { model.trash(i, paths: store.recordingPaths) }
                 pendingTrash = nil
             }
@@ -454,9 +454,9 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Prévia") {
+            Section("Preview") {
                 let s = store.settings
-                Text(PromptText.attributed("Assim fica o seu texto no teleprompter. [pausa] Marcações aparecem nesta cor.", settings: s))
+                Text(PromptText.attributed("This is how your text looks in the teleprompter. [pause] Notes show in this color.", settings: s))
                     .font(s.font.font(size: 26, weight: s.weight.weight))
                     .lineSpacing(26 * s.lineSpacing)
                     .padding(20)
@@ -464,98 +464,98 @@ struct SettingsView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(s.background.color))
                     .scaleEffect(x: s.mirrorH ? -1 : 1, y: s.mirrorV ? -1 : 1)
             }
-            Section("Texto") {
-                Picker("Fonte", selection: $store.settings.font) {
+            Section("Text") {
+                Picker("Font", selection: $store.settings.font) {
                     ForEach(PromptFont.allCases) { Text($0.label).tag($0) }
                 }
-                Picker("Peso", selection: $store.settings.weight) {
+                Picker("Weight", selection: $store.settings.weight) {
                     ForEach(PromptWeight.allCases) { Text($0.label).tag($0) }
                 }
-                LabeledContent("Tamanho no leitor: \(Int(store.settings.fontSize)) pt") {
+                LabeledContent("Reader size: \(Int(store.settings.fontSize)) pt") {
                     Slider(value: $store.settings.fontSize, in: 20...140)
                 }
-                LabeledContent("Tamanho na gravação: \(Int(store.settings.recordFontSize)) pt") {
+                LabeledContent("Recording size: \(Int(store.settings.recordFontSize)) pt") {
                     Slider(value: $store.settings.recordFontSize, in: 16...80)
                 }
-                LabeledContent("Espaço entre linhas") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
-                LabeledContent("Largura do texto no leitor") {
+                LabeledContent("Line spacing") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
+                LabeledContent("Reader text width") {
                     Slider(value: Binding(get: { 1 - 2 * store.settings.margin },
                                           set: { store.settings.margin = (1 - $0) / 2 }), in: 0.2...1)
                 }
-                LabeledContent("Largura da caixa na gravação") {
+                LabeledContent("Recording box width") {
                     Slider(value: Binding(get: { store.settings.overlayW }, set: { w in
                         let center = store.settings.overlayX + store.settings.overlayW / 2
                         store.settings.overlayW = w
                         store.settings.overlayX = min(max(0, center - w / 2), 1 - w)
                     }), in: 0.15...0.9)
                 }
-                Toggle("Tudo em maiúsculas", isOn: $store.settings.uppercase)
-                Toggle("Espelhar na horizontal (vidro refletor)", isOn: $store.settings.mirrorH)
-                Toggle("Espelhar na vertical", isOn: $store.settings.mirrorV)
-                Toggle("Mostrar linha de leitura", isOn: $store.settings.showGuide)
-                LabeledContent("Posição da linha de leitura") { Slider(value: $store.settings.guidePosition, in: 0.1...0.6) }
+                Toggle("All uppercase", isOn: $store.settings.uppercase)
+                Toggle("Mirror horizontally (beam splitter glass)", isOn: $store.settings.mirrorH)
+                Toggle("Mirror vertically", isOn: $store.settings.mirrorV)
+                Toggle("Show reading line", isOn: $store.settings.showGuide)
+                LabeledContent("Reading line position") { Slider(value: $store.settings.guidePosition, in: 0.1...0.6) }
             }
-            Section("Cores") {
+            Section("Colors") {
                 ThemeStrip()
-                ColorPicker("Texto", selection: colorBinding(\.textColor))
-                ColorPicker("Marcações [entre colchetes]", selection: colorBinding(\.cueColor))
-                ColorPicker("Fundo", selection: colorBinding(\.background))
+                ColorPicker("Text", selection: colorBinding(\.textColor))
+                ColorPicker("Notes [in brackets]", selection: colorBinding(\.cueColor))
+                ColorPicker("Background", selection: colorBinding(\.background))
             }
-            Section("Rolagem") {
-                Picker("Modo", selection: $store.settings.scrollMode) {
+            Section("Scrolling") {
+                Picker("Mode", selection: $store.settings.scrollMode) {
                     ForEach(ScrollMode.allCases) { Text($0.label).tag($0) }
                 }
-                LabeledContent("Velocidade: \(Int(store.settings.speed))") { Slider(value: $store.settings.speed, in: 10...320) }
-                LabeledContent("Duração no modo por tempo") { DurationPicker(seconds: $store.settings.targetSeconds).environment(\.colorScheme, .dark) }
-                Picker("Contagem regressiva", selection: $store.settings.countdown) {
-                    Text("Desligada").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
+                LabeledContent("Speed: \(Int(store.settings.speed))") { Slider(value: $store.settings.speed, in: 10...320) }
+                LabeledContent("Duration in timed mode") { DurationPicker(seconds: $store.settings.targetSeconds).environment(\.colorScheme, .dark) }
+                Picker("Countdown", selection: $store.settings.countdown) {
+                    Text("Off").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
                 }
-                Toggle("Esconder controles enquanto rola", isOn: $store.settings.hideControlsWhileScrolling)
-                Toggle("Mostrar progresso", isOn: $store.settings.showProgress)
-                Toggle("Juntar linhas em branco repetidas", isOn: $store.settings.removeExtraBreaks)
+                Toggle("Hide controls while scrolling", isOn: $store.settings.hideControlsWhileScrolling)
+                Toggle("Show progress", isOn: $store.settings.showProgress)
+                Toggle("Merge repeated blank lines", isOn: $store.settings.removeExtraBreaks)
             }
-            Section("Gravação") {
-                Toggle("Rolar o texto junto com a gravação", isOn: $store.settings.syncWithRecording)
-                Toggle("Espelhar a prévia da câmera", isOn: $store.settings.mirrorPreview)
-                Picker("Qualidade", selection: $store.settings.quality) {
+            Section("Recording") {
+                Toggle("Scroll the text along with the recording", isOn: $store.settings.syncWithRecording)
+                Toggle("Mirror the camera preview", isOn: $store.settings.mirrorPreview)
+                Picker("Quality", selection: $store.settings.quality) {
                     ForEach(CaptureQuality.allCases) { Text($0.label).tag($0) }
                 }
-                LabeledContent("Salvar vídeos em") {
+                LabeledContent("Save videos to") {
                     HStack {
                         Text(store.saveFolderName).foregroundStyle(.secondary)
-                        Button("Escolher pasta…") { chooseFolder() }
+                        Button("Choose Folder…") { chooseFolder() }
                         if store.settings.saveFolder != nil {
-                            Button("Usar a padrão") { store.settings.saveFolder = nil }
+                            Button("Use default") { store.settings.saveFolder = nil }
                                 .help("~/Teleprompter Studio")
                         }
                         Button { NSWorkspace.shared.open(store.saveFolderURL) } label: { Image(systemName: "folder") }
-                            .help("Abrir a pasta")
+                            .help("Open folder")
                     }
                 }
             }
-            Section("Janela") {
-                Toggle("Manter o leitor acima das outras janelas", isOn: $store.settings.keepOnTop)
-                LabeledContent("Fundo do leitor: \(Int(store.settings.backgroundOpacity * 100))%") {
+            Section("Window") {
+                Toggle("Keep the reader above other windows", isOn: $store.settings.keepOnTop)
+                LabeledContent("Reader background: \(Int(store.settings.backgroundOpacity * 100))%") {
                     Slider(value: $store.settings.backgroundOpacity, in: 0.2...1)
                 }
-                Text("Com o fundo transparente dá para ler por cima de outra janela, como uma chamada de vídeo.")
+                Text("With a transparent background you can read on top of another window, like a video call.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
-            Section("Atalhos no leitor e na gravação") {
-                shortcut("Play / pausa", "Espaço")
-                shortcut("Gravar / parar", "R")
-                shortcut("Mais rápido / mais devagar", "↑  ↓")
-                shortcut("Voltar / avançar um trecho", "←  →")
-                shortcut("Voltar ao início", "Home")
-                shortcut("Texto maior / menor", "+  −")
-                shortcut("Coluna mais estreita / mais larga", "[  ]")
-                shortcut("Espelhar", "M")
-                shortcut("Tela cheia", "F")
-                shortcut("Sair", "Esc")
+            Section("Shortcuts in the reader and recorder") {
+                shortcut("Play / pause", "Space")
+                shortcut("Record / stop", "R")
+                shortcut("Faster / slower", "↑  ↓")
+                shortcut("Jump back / ahead", "←  →")
+                shortcut("Back to start", "Home")
+                shortcut("Larger / smaller text", "+  −")
+                shortcut("Narrower / wider column", "[  ]")
+                shortcut("Mirror", "M")
+                shortcut("Full screen", "F")
+                shortcut("Exit", "Esc")
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Ajustes")
+        .navigationTitle("Settings")
     }
 
     private func chooseFolder() {
@@ -563,7 +563,7 @@ struct SettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Salvar aqui"
+        panel.prompt = "Save Here"
         panel.directoryURL = store.saveFolderURL
         if panel.runModal() == .OK, let url = panel.url {
             store.settings.saveFolder = url.standardizedFileURL == Store.defaultSaveDir.standardizedFileURL ? nil : url.path

@@ -57,11 +57,11 @@ struct PromptTheme: Identifiable, Hashable {
     let cue: RGBA
 
     static let all: [PromptTheme] = [
-        PromptTheme(id: "studio", name: "Estúdio", background: RGBA(hex: 0x000000), text: RGBA(hex: 0xF5F5F2), cue: RGBA(hex: 0xF5A524)),
-        PromptTheme(id: "night", name: "Noite", background: RGBA(hex: 0x111A33), text: RGBA(hex: 0xEEF2FF), cue: RGBA(hex: 0x5EEAD4)),
-        PromptTheme(id: "paper", name: "Papel", background: RGBA(hex: 0xEDE7D3), text: RGBA(hex: 0x2F2A22), cue: RGBA(hex: 0xB4532A)),
-        PromptTheme(id: "light", name: "Claro", background: RGBA(hex: 0xF4F4F5), text: RGBA(hex: 0x111113), cue: RGBA(hex: 0x2563EB)),
-        PromptTheme(id: "amethyst", name: "Ametista", background: RGBA(hex: 0x23103A), text: RGBA(hex: 0xF3ECFF), cue: RGBA(hex: 0xF0ABFC)),
+        PromptTheme(id: "studio", name: "Studio", background: RGBA(hex: 0x000000), text: RGBA(hex: 0xF5F5F2), cue: RGBA(hex: 0xF5A524)),
+        PromptTheme(id: "night", name: "Night", background: RGBA(hex: 0x111A33), text: RGBA(hex: 0xEEF2FF), cue: RGBA(hex: 0x5EEAD4)),
+        PromptTheme(id: "paper", name: "Paper", background: RGBA(hex: 0xEDE7D3), text: RGBA(hex: 0x2F2A22), cue: RGBA(hex: 0xB4532A)),
+        PromptTheme(id: "light", name: "Light", background: RGBA(hex: 0xF4F4F5), text: RGBA(hex: 0x111113), cue: RGBA(hex: 0x2563EB)),
+        PromptTheme(id: "amethyst", name: "Amethyst", background: RGBA(hex: 0x23103A), text: RGBA(hex: 0xF3ECFF), cue: RGBA(hex: 0xF0ABFC)),
         PromptTheme(id: "matrix", name: "Terminal", background: RGBA(hex: 0x050A06), text: RGBA(hex: 0xB8F5C8), cue: RGBA(hex: 0xFDE68A)),
     ]
 }
@@ -71,9 +71,9 @@ enum ScrollMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .voice: return "Voz"
-        case .fixed: return "Velocidade"
-        case .timed: return "Por tempo"
+        case .voice: return "Voice"
+        case .fixed: return "Speed"
+        case .timed: return "Timed"
         }
     }
 }
@@ -108,10 +108,10 @@ enum PromptWeight: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .regular: return "Normal"
-        case .medium: return "Média"
-        case .semibold: return "Seminegrito"
-        case .bold: return "Negrito"
+        case .regular: return "Regular"
+        case .medium: return "Medium"
+        case .semibold: return "Semibold"
+        case .bold: return "Bold"
         }
     }
     var weight: Font.Weight {
@@ -129,7 +129,7 @@ enum CaptureQuality: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .uhd4K: return "4K (se a câmera suportar)"
+        case .uhd4K: return "4K (if the camera supports it)"
         case .hd1080: return "1080p"
         case .hd720: return "720p"
         }
@@ -167,7 +167,7 @@ struct PrompterSettings: Codable, Equatable {
     var syncWithRecording = true
     var showProgress = true
     var removeExtraBreaks = false
-    var voiceLanguage = "pt-BR"
+    var voiceLanguage = "en-US"
 
     // Window
     var keepOnTop = false
@@ -225,7 +225,7 @@ final class Store: ObservableObject {
 
     var saveFolderName: String {
         let url = saveFolderURL.standardizedFileURL
-        if url == Store.desktopDir.standardizedFileURL { return "Mesa (Desktop)" }
+        if url == Store.desktopDir.standardizedFileURL { return "Desktop" }
         if url.deletingLastPathComponent() == FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL {
             return "~/" + url.lastPathComponent
         }
@@ -337,7 +337,7 @@ final class Store: ObservableObject {
     @discardableResult
     func newScript() -> Script {
         let n = scripts.count + 1
-        let s = Script(title: "Roteiro \(n)", body: "")
+        let s = Script(title: "Script \(n)", body: "")
         scripts.insert(s, at: 0)
         return s
     }
@@ -346,7 +346,7 @@ final class Store: ObservableObject {
         guard let s = script(id) else { return }
         var copy = s
         copy.id = UUID()
-        copy.title = s.title + " (cópia)"
+        copy.title = s.title + " (copy)"
         copy.created = Date()
         copy.updated = Date()
         scripts.insert(copy, at: 0)
@@ -364,17 +364,17 @@ final class Store: ObservableObject {
     }
 
     static let sample = Script(
-        title: "Bem-vindo",
+        title: "Welcome",
         body: """
-        Olá! Este é o seu teleprompter. [respire e sorria]
+        Hi! This is your teleprompter. [breathe and smile]
 
-        Escreva ou cole o seu roteiro no editor. O texto entre colchetes aparece em outra cor e serve para marcações que você não lê em voz alta.
+        Type or paste your script in the editor. Text in square brackets shows in a different color and is for notes you don't read out loud.
 
-        Aperte Ler para ensaiar com o texto em tela cheia, ou Gravar para abrir a câmera com o roteiro rolando perto da lente.
+        Press Read to rehearse with the text full screen, or Record to open the camera with the script scrolling near the lens.
 
-        Use a barra de espaço para pausar, as setas para cima e para baixo para mudar a velocidade, e as setas laterais para voltar ou avançar um trecho. [pausa]
+        Use the space bar to pause, the up and down arrows to change the speed, and the left and right arrows to jump back or ahead. [pause]
 
-        Boa gravação!
+        Good take!
         """)
 }
 
@@ -398,9 +398,9 @@ enum SidebarSection: String, Hashable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .scripts: return "Roteiros"
-        case .recordings: return "Gravações"
-        case .settings: return "Ajustes"
+        case .scripts: return "Scripts"
+        case .recordings: return "Recordings"
+        case .settings: return "Settings"
         }
     }
     var icon: String {

@@ -82,7 +82,7 @@ struct ReaderView: View {
 
     private func topBar(title: String) -> some View {
         HStack(spacing: 12) {
-            GlassButton(icon: "chevron.left", help: "Voltar para a biblioteca (Esc)") { exit() }
+            GlassButton(icon: "chevron.left", help: "Back to library (Esc)") { exit() }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                 Text("Teleprompter").font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
@@ -94,14 +94,14 @@ struct ReaderView: View {
             Button {
                 nav.route = .recorder(scriptID)
             } label: {
-                Label("Gravar", systemImage: "video.fill")
+                Label("Record", systemImage: "video.fill")
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Capsule().fill(Color.red.opacity(0.85)))
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
-            .help("Abrir a câmera com este roteiro")
+            .help("Open the camera with this script")
         }
         .padding(.horizontal, 16)
         .frame(height: 54)
@@ -131,8 +131,8 @@ struct ReaderView: View {
             Divider().frame(height: 22).overlay(.white.opacity(0.2))
 
             HStack(spacing: 6) {
-                GlassButton(icon: "backward.end.fill", help: "Voltar ao início") { resetText() }
-                GlassButton(icon: "gobackward.5", help: "Voltar um trecho (←)") { jump(-1) }
+                GlassButton(icon: "backward.end.fill", help: "Back to start") { resetText() }
+                GlassButton(icon: "gobackward.5", help: "Jump back (←)") { jump(-1) }
                 Button { engine.toggle(countdown: s.countdown) } label: {
                     Image(systemName: engine.isPlaying || engine.isCountingDown ? "pause.fill" : "play.fill")
                         .font(.system(size: 18, weight: .bold))
@@ -141,21 +141,21 @@ struct ReaderView: View {
                         .background(Circle().fill(.white))
                 }
                 .buttonStyle(.plain)
-                .help("Play/pausa (espaço)")
-                GlassButton(icon: "goforward.5", help: "Avançar um trecho (→)") { jump(1) }
+                .help("Play/pause (space)")
+                GlassButton(icon: "goforward.5", help: "Jump ahead (→)") { jump(1) }
             }
 
             Divider().frame(height: 22).overlay(.white.opacity(0.2))
 
             HStack(spacing: 6) {
-                GlassButton(icon: "textformat.size.smaller", help: "Diminuir texto (−)") { store.settings.fontSize = max(20, s.fontSize - 4) }
-                GlassButton(icon: "textformat.size.larger", help: "Aumentar texto (+)") { store.settings.fontSize = min(140, s.fontSize + 4) }
-                GlassButton(icon: "arrow.left.and.right.righttriangle.left.righttriangle.right", active: s.mirrorH, help: "Espelhar (M)") { store.settings.mirrorH.toggle() }
-                GlassButton(icon: "slider.horizontal.3", active: showSettings, help: "Ajustes rápidos") { showSettings.toggle() }
+                GlassButton(icon: "textformat.size.smaller", help: "Smaller text (−)") { store.settings.fontSize = max(20, s.fontSize - 4) }
+                GlassButton(icon: "textformat.size.larger", help: "Larger text (+)") { store.settings.fontSize = min(140, s.fontSize + 4) }
+                GlassButton(icon: "arrow.left.and.right.righttriangle.left.righttriangle.right", active: s.mirrorH, help: "Mirror (M)") { store.settings.mirrorH.toggle() }
+                GlassButton(icon: "slider.horizontal.3", active: showSettings, help: "Quick settings") { showSettings.toggle() }
                     .popover(isPresented: $showSettings, arrowEdge: .top) {
                         QuickSettings().environmentObject(store).frame(width: 320)
                     }
-                GlassButton(icon: "arrow.up.left.and.arrow.down.right", help: "Tela cheia (F)") { NSApp.keyWindow?.toggleFullScreen(nil) }
+                GlassButton(icon: "arrow.up.left.and.arrow.down.right", help: "Full screen (F)") { NSApp.keyWindow?.toggleFullScreen(nil) }
             }
         }
         .padding(.horizontal, 18)
@@ -290,32 +290,32 @@ struct QuickSettings: View {
 
     var body: some View {
         Form {
-            Section("Texto") {
-                LabeledContent("Tamanho") {
+            Section("Text") {
+                LabeledContent("Size") {
                     Slider(value: showRecordSize ? $store.settings.recordFontSize : $store.settings.fontSize, in: 16...140)
                 }
-                LabeledContent("Espaçamento") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
-                LabeledContent("Largura do texto") {
+                LabeledContent("Spacing") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
+                LabeledContent("Text width") {
                     Slider(value: Binding(get: { 1 - 2 * store.settings.margin },
                                           set: { store.settings.margin = (1 - $0) / 2 }), in: 0.2...1)
                 }
-                Picker("Fonte", selection: $store.settings.font) {
+                Picker("Font", selection: $store.settings.font) {
                     ForEach(PromptFont.allCases) { Text($0.label).tag($0) }
                 }
-                Toggle("Maiúsculas", isOn: $store.settings.uppercase)
-                Toggle("Espelhar na horizontal", isOn: $store.settings.mirrorH)
-                Toggle("Espelhar na vertical", isOn: $store.settings.mirrorV)
-                Toggle("Linha de leitura", isOn: $store.settings.showGuide)
+                Toggle("Uppercase", isOn: $store.settings.uppercase)
+                Toggle("Mirror horizontally", isOn: $store.settings.mirrorH)
+                Toggle("Mirror vertically", isOn: $store.settings.mirrorV)
+                Toggle("Reading line", isOn: $store.settings.showGuide)
             }
-            Section("Tema") {
+            Section("Theme") {
                 ThemeStrip()
             }
-            Section("Leitura") {
-                Picker("Contagem regressiva", selection: $store.settings.countdown) {
-                    Text("Desligada").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
+            Section("Reading") {
+                Picker("Countdown", selection: $store.settings.countdown) {
+                    Text("Off").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
                 }
-                Toggle("Esconder controles ao rolar", isOn: $store.settings.hideControlsWhileScrolling)
-                Toggle("Manter janela acima das outras", isOn: $store.settings.keepOnTop)
+                Toggle("Hide controls while scrolling", isOn: $store.settings.hideControlsWhileScrolling)
+                Toggle("Keep window on top", isOn: $store.settings.keepOnTop)
             }
         }
         .formStyle(.grouped)
@@ -334,7 +334,7 @@ struct ThemeStrip: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Aa").font(.system(size: 18, weight: .semibold)).foregroundStyle(t.text.color)
                             Text(t.name).font(.system(size: 10, weight: .medium)).foregroundStyle(t.text.color.opacity(0.8))
-                            Text("[nota]").font(.system(size: 9)).foregroundStyle(t.cue.color)
+                            Text("[note]").font(.system(size: 9)).foregroundStyle(t.cue.color)
                         }
                         .padding(8)
                         .frame(width: 72, height: 62, alignment: .topLeading)
@@ -344,7 +344,7 @@ struct ThemeStrip: View {
                                     lineWidth: store.settings.themeID == t.id ? 2 : 1))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Tema \(t.name)")
+                    .accessibilityLabel("\(t.name) theme")
                 }
             }
             .padding(.vertical, 2)

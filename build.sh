@@ -16,17 +16,17 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>Teleprompter Studio</string>
   <key>CFBundleDisplayName</key><string>Teleprompter Studio</string>
   <key>CFBundleIdentifier</key><string>local.craft.teleprompter-studio</string>
-  <key>CFBundleVersion</key><string>1</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>1.1</string>
   <key>CFBundleExecutable</key><string>TeleprompterStudio</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSCameraUsageDescription</key><string>A câmera é usada para gravar você lendo o roteiro.</string>
-  <key>NSMicrophoneUsageDescription</key><string>O microfone grava o som do seu vídeo e permite que o texto acompanhe a sua voz.</string>
-  <key>NSSpeechRecognitionUsageDescription</key><string>O reconhecimento de fala faz o texto acompanhar o que você lê em voz alta.</string>
+  <key>NSCameraUsageDescription</key><string>The camera is used to record you reading your script.</string>
+  <key>NSMicrophoneUsageDescription</key><string>The microphone records the sound of your video and lets the text follow your voice.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Speech recognition makes the text follow what you read out loud.</string>
 </dict>
 </plist>
 PLIST

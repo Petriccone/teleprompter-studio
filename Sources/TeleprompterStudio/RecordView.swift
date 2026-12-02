@@ -110,7 +110,7 @@ struct RecordView: View {
                         store.settings.overlayY = ny
                     }
                     .onEnded { _ in dragStart = nil })
-                .help("Arraste para mover")
+                .help("Drag to move")
 
             // resize handle
             handle(icon: "arrow.up.left.and.arrow.down.right")
@@ -125,7 +125,7 @@ struct RecordView: View {
                         store.settings.overlayH = h / size.height
                     }
                     .onEnded { _ in dragStart = nil })
-                .help("Arraste para redimensionar")
+                .help("Drag to resize")
 
             // side edges: drag either one to change the width, the box stays centred
             edgeGrip(side: -1, rect: rect, in: size)
@@ -164,7 +164,7 @@ struct RecordView: View {
                 setBoxWidth(Double(w / size.width))
             }
             .onEnded { _ in dragStart = nil })
-        .help("Arraste para deixar o texto mais estreito ou mais largo")
+        .help("Drag to make the text narrower or wider")
     }
 
     private func bottomGrip(rect: CGRect, in size: CGSize) -> some View {
@@ -188,7 +188,7 @@ struct RecordView: View {
                 store.settings.overlayH = Double(h / size.height)
             }
             .onEnded { _ in dragStart = nil })
-        .help("Arraste para mostrar mais ou menos linhas")
+        .help("Drag to show more or fewer lines")
     }
 
     private func handle(icon: String) -> some View {
@@ -204,7 +204,7 @@ struct RecordView: View {
 
     private func topBar(title: String) -> some View {
         HStack(spacing: 12) {
-            GlassButton(icon: "chevron.left", help: "Voltar para a biblioteca") { exit() }
+            GlassButton(icon: "chevron.left", help: "Back to library") { exit() }
             Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.6), radius: 4)
             Spacer()
@@ -212,7 +212,7 @@ struct RecordView: View {
             Button {
                 nav.route = .reader(scriptID)
             } label: {
-                Label("Só ler", systemImage: "text.alignleft")
+                Label("Read only", systemImage: "text.alignleft")
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Capsule().fill(.black.opacity(0.5)))
@@ -259,7 +259,7 @@ struct RecordView: View {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
-                    .help("Largura do texto")
+                    .help("Text width")
                 Slider(value: Binding(get: { s.overlayW }, set: { setBoxWidth($0) }), in: 0.15...0.9)
                     .controlSize(.small)
                 Image(systemName: "arrow.left.and.right")
@@ -269,7 +269,7 @@ struct RecordView: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .frame(width: 34, alignment: .trailing)
             }
-            .help("Largura do texto: mais estreito, menos o olho se mexe ([ e ])")
+            .help("Text width: a narrower column means less eye movement ([ and ])")
 
             if s.scrollMode == .voice {
                 VoiceStatusView(follower: follower, language: $store.settings.voiceLanguage)
@@ -280,33 +280,33 @@ struct RecordView: View {
             }
 
             HStack(spacing: 10) {
-                DevicePicker(icon: "camera.fill", title: "Câmera", options: camera.cameras, selected: camera.cameraID) { id in
+                DevicePicker(icon: "camera.fill", title: "Camera", options: camera.cameras, selected: camera.cameraID) { id in
                     camera.selectCamera(id); store.settings.cameraID = id
                 }
                 .disabled(camera.isRecording)
 
-                DevicePicker(icon: "mic.fill", title: "Microfone", options: camera.microphones, selected: camera.micID) { id in
+                DevicePicker(icon: "mic.fill", title: "Microphone", options: camera.microphones, selected: camera.micID) { id in
                     camera.selectMic(id); store.settings.micID = id
                 }
                 .disabled(camera.isRecording)
 
-                GlassButton(icon: engine.isPlaying || engine.isCountingDown ? "pause.fill" : "play.fill", help: "Rolar o texto sem gravar (espaço)") {
+                GlassButton(icon: engine.isPlaying || engine.isCountingDown ? "pause.fill" : "play.fill", help: "Scroll the text without recording (space)") {
                     engine.toggle(countdown: 0)
                 }
 
                 recordButton
 
-                GlassButton(icon: "backward.end.fill", help: "Texto para o início") { engine.reset(); follower.resync(toOffset: 0) }
-                GlassButton(icon: "arrow.up.left.and.arrow.down.right", help: "Tela cheia: o texto fica colado na câmera (F)") {
+                GlassButton(icon: "backward.end.fill", help: "Text back to start") { engine.reset(); follower.resync(toOffset: 0) }
+                GlassButton(icon: "arrow.up.left.and.arrow.down.right", help: "Full screen: the text sits next to the camera (F)") {
                     NSApp.keyWindow?.toggleFullScreen(nil)
                 }
-                GlassButton(icon: "slider.horizontal.3", active: showSettings, help: "Ajustes") { showSettings.toggle() }
+                GlassButton(icon: "slider.horizontal.3", active: showSettings, help: "Settings") { showSettings.toggle() }
                     .popover(isPresented: $showSettings, arrowEdge: .top) { recordSettings }
             }
 
             HStack(spacing: 8) {
                 LevelMeter(level: camera.level)
-                Text(camera.microphones.first { $0.id == camera.micID }?.name ?? "Sem microfone")
+                Text(camera.microphones.first { $0.id == camera.micID }?.name ?? "No microphone")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.65))
                     .lineLimit(1)
@@ -337,35 +337,35 @@ struct RecordView: View {
         }
         .buttonStyle(.plain)
         .disabled(!camera.running)
-        .help(camera.isRecording ? "Parar gravação (R)" : "Gravar (R)")
-        .accessibilityLabel(camera.isRecording ? "Parar gravação" : "Gravar")
+        .help(camera.isRecording ? "Stop recording (R)" : "Record (R)")
+        .accessibilityLabel(camera.isRecording ? "Stop recording" : "Record")
     }
 
     private var recordSettings: some View {
         Form {
-            Section("Caixa do roteiro") {
-                LabeledContent("Tamanho do texto") { Slider(value: $store.settings.recordFontSize, in: 16...80) }
-                LabeledContent("Fundo da caixa") { Slider(value: $store.settings.overlayOpacity, in: 0...1) }
-                LabeledContent("Espaçamento") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
-                Toggle("Linha de leitura", isOn: $store.settings.showGuide)
-                Button("Recolocar no topo, perto da câmera") {
+            Section("Script box") {
+                LabeledContent("Text size") { Slider(value: $store.settings.recordFontSize, in: 16...80) }
+                LabeledContent("Box background") { Slider(value: $store.settings.overlayOpacity, in: 0...1) }
+                LabeledContent("Spacing") { Slider(value: $store.settings.lineSpacing, in: 0...1.2) }
+                Toggle("Reading line", isOn: $store.settings.showGuide)
+                Button("Move to top, near the camera") {
                     store.settings.overlayX = 0.22; store.settings.overlayY = 0
                     store.settings.overlayW = 0.56; store.settings.overlayH = 0.3
                 }
             }
-            Section("Gravação") {
-                Toggle("Rolar o texto junto com a gravação", isOn: $store.settings.syncWithRecording)
-                Picker("Contagem regressiva", selection: $store.settings.countdown) {
-                    Text("Desligada").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
+            Section("Recording") {
+                Toggle("Scroll the text along with the recording", isOn: $store.settings.syncWithRecording)
+                Picker("Countdown", selection: $store.settings.countdown) {
+                    Text("Off").tag(0); Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
                 }
-                Toggle("Espelhar a prévia (como um espelho)", isOn: $store.settings.mirrorPreview)
-                Picker("Qualidade", selection: $store.settings.quality) {
+                Toggle("Mirror the preview (like a mirror)", isOn: $store.settings.mirrorPreview)
+                Picker("Quality", selection: $store.settings.quality) {
                     ForEach(CaptureQuality.allCases) { Text($0.label).tag($0) }
                 }
                 .onChange(of: store.settings.quality) { _, q in camera.setQuality(q) }
                 .disabled(camera.isRecording)
             }
-            Section("Tema") { ThemeStrip() }
+            Section("Theme") { ThemeStrip() }
         }
         .formStyle(.grouped)
         .frame(width: 340, height: 520)
@@ -376,13 +376,13 @@ struct RecordView: View {
             Image(systemName: camera.permissionDenied == nil ? "video" : "video.slash")
                 .font(.system(size: 42, weight: .light))
                 .foregroundStyle(.white.opacity(0.5))
-            Text(camera.permissionDenied ?? "Ligando a câmera…")
+            Text(camera.permissionDenied ?? "Turning on the camera…")
                 .font(.system(size: 14))
                 .foregroundStyle(.white.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             if camera.permissionDenied != nil {
-                Button("Abrir Ajustes do Sistema") {
+                Button("Open System Settings") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
                         NSWorkspace.shared.open(url)
                     }
@@ -395,11 +395,11 @@ struct RecordView: View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Salvo em \(store.saveFolderName)").font(.system(size: 12, weight: .semibold))
+                Text("Saved to \(store.saveFolderName)").font(.system(size: 12, weight: .semibold))
                 Text(url.lastPathComponent).font(.system(size: 10)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
             }
-            Button("Abrir") { NSWorkspace.shared.open(url) }.controlSize(.small)
-            Button("Mostrar") { NSWorkspace.shared.activateFileViewerSelecting([url]) }.controlSize(.small)
+            Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small)
+            Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([url]) }.controlSize(.small)
             Button { savedToast = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
         }
         .padding(12)
@@ -428,7 +428,7 @@ struct RecordView: View {
             if store.settings.scrollMode == .voice { startVoice() }
             if pendingRecord {
                 pendingRecord = false
-                camera.startRecording(named: store.script(scriptID)?.title ?? "Gravação", in: store.saveFolderURL)
+                camera.startRecording(named: store.script(scriptID)?.title ?? "Recording", in: store.saveFolderURL)
             }
         }
         input.start(onKey: handleKey, onScroll: { e in
@@ -481,7 +481,7 @@ struct RecordView: View {
             pendingRecord = true
             engine.play(countdown: s.countdown)
         } else {
-            camera.startRecording(named: store.script(scriptID)?.title ?? "Gravação", in: store.saveFolderURL)
+            camera.startRecording(named: store.script(scriptID)?.title ?? "Recording", in: store.saveFolderURL)
         }
     }
 
@@ -532,7 +532,7 @@ struct DevicePicker: View {
                     Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                         .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 4)
                     if options.isEmpty {
-                        Text("Nenhum dispositivo encontrado").font(.system(size: 12)).padding(10)
+                        Text("No devices found").font(.system(size: 12)).padding(10)
                     }
                     ForEach(options) { o in
                         Button {

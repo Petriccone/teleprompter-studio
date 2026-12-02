@@ -61,7 +61,7 @@ struct TeleprompterStudioApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Novo roteiro") {
+                Button("New Script") {
                     let s = store.newScript()
                     nav.route = .library
                     nav.section = .scripts
@@ -69,15 +69,15 @@ struct TeleprompterStudioApp: App {
                 }
                 .keyboardShortcut("n")
             }
-            CommandMenu("Roteiro") {
-                Button("Ler no teleprompter") { if let id = nav.editingID { nav.route = .reader(id) } }
+            CommandMenu("Script") {
+                Button("Read in Teleprompter") { if let id = nav.editingID { nav.route = .reader(id) } }
                     .keyboardShortcut("l", modifiers: [.command])
                     .disabled(nav.editingID == nil || nav.route != .library)
-                Button("Gravar com a câmera") { if let id = nav.editingID { nav.route = .recorder(id) } }
+                Button("Record with Camera") { if let id = nav.editingID { nav.route = .recorder(id) } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                     .disabled(nav.editingID == nil || nav.route != .library)
                 Divider()
-                Button("Voltar para a biblioteca") { nav.route = .library }
+                Button("Back to Library") { nav.route = .library }
                     .disabled(nav.route == .library)
             }
         }
